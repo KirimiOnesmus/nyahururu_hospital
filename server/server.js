@@ -13,6 +13,7 @@ const { run: runResearchExpiryJob } = require("./scripts/researchExpiryJob");
 const { run: runReviewerReminderJob } = require("./scripts/reviewerReminderJob");
 const { run: runFeedbackReminderJob } = require("./scripts/feedbackReminderJob");
 const { purgeImportData } = require("./services/import/cleanup");
+const { crawlPublicInformation } = require("./services/publicInformationCrawler");
 
 const PORT = process.env.PORT || 5000;
 
@@ -41,6 +42,16 @@ const bootstrap = async () => {
 
 
   initSocket(server, allowedOrigins);
+
+  crawlPublicInformation({ force: true }).catch((err) => {
+    logger.warn({ errorName: err.name }, "Initial public information crawl failed");
+  });
+  cron.schedule("*/5 * * * *", () => {
+    crawlPublicInformation({ force: true }).catch((err) => {
+      logger.warn({ errorName: err.name }, "Scheduled public information crawl failed");
+    });
+  });
+  logger.info("Public information crawler scheduled (every 5 minutes)");
 
   if (process.env.IMPORT_CLEANUP_CRON_ENABLED !== "false") {
     cron.schedule("0 3 * * *", () => {

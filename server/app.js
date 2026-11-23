@@ -69,6 +69,7 @@ const bidRoutes              = require("./routes/bidRoutes");
 // System
 const auditLogRoutes         = require("./routes/auditLogRoutes");
 const systemRoutes           = require("./routes/systemRoutes");
+const publicInformationRoutes = require("./routes/publicInformationRoutes");
 const sessionRoutes          = require("./routes/sessionRoutes");
 
 // Research & Payments
@@ -301,6 +302,7 @@ app.use("/api/bids",          bidRoutes);
 // System
 app.use("/api/audit-logs",    auditLogRoutes);
 app.use("/api/system",       systemRoutes);
+app.use("/api/public-information", publicInformationRoutes);
 
 //Research & Payments 
 app.use("/api/research",      researchRoutes);
