@@ -1,4 +1,4 @@
-const { User, TokenBlacklist } = require("../sequelize/models");
+const { User, Researcher, TokenBlacklist } = require("../sequelize/models");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { AppError, asyncHandler, sendSuccess } = require("../utils/appError");
@@ -9,6 +9,7 @@ const {
 } = require("../constants/authConfig");
 const {
   signAccessToken,
+  signResearcherAccessToken,
   signRefreshToken,
   setAuthCookies,
   revokeAuthSession,
@@ -17,7 +18,7 @@ const { startSession, assertSessionActive } = require("../services/activeSession
 
 
 exports.login = asyncHandler(async (req, res) => {
-  const { email, password } = req.body;
+  const { email, password, rememberMe = false } = req.body;
 
   if (!email || !password) {
     throw new AppError("Email and password are required.", 400);
@@ -91,10 +92,10 @@ exports.login = asyncHandler(async (req, res) => {
 
   const { token: accessToken } = signAccessToken(user);
   await startSession({ req, res, accountId: user.id, collection: "users" });
-  const { token: refreshToken } = signRefreshToken(user, { collection: "users" });
+  const { token: refreshToken } = signRefreshToken(user, { collection: "users", rememberMe: rememberMe === true });
 
 
-  setAuthCookies(res, accessToken, refreshToken);
+  setAuthCookies(res, accessToken, refreshToken, { rememberMe: rememberMe === true });
 
   audit.log({
     req,
@@ -161,12 +162,16 @@ exports.refresh = asyncHandler(async (req, res) => {
   const blacklisted = await TokenBlacklist.findOne({ where: { jti: decoded.jti } });
   if (blacklisted) throw new AppError("This session has been revoked. Please log in again.", 401);
 
-  const user = await User.findByPk(decoded.id);
-  if (!user || user.isActive === false) {
+  const isResearcher = decoded.collection === "researchers";
+  const collection = isResearcher ? "researchers" : "users";
+  const account = isResearcher
+    ? await Researcher.findByPk(decoded.id)
+    : await User.findByPk(decoded.id);
+  if (!account || account.isActive === false) {
     throw new AppError("Account not found or deactivated.", 401);
   }
 
-  if (!(await assertSessionActive(req, res, { id: user.id, collection: "users", jti: decoded.jti }))) {
+  if (!(await assertSessionActive(req, res, { id: account.id, collection, jti: decoded.jti }))) {
     return res.status(401).json({
       success: false,
       code: "SESSION_ACTIVE_ELSEWHERE",
@@ -180,9 +185,12 @@ exports.refresh = asyncHandler(async (req, res) => {
     expiresAt: new Date(decoded.exp * 1000),
   });
 
-  const { token: accessToken } = signAccessToken(user);
-  const { token: newRefreshToken } = signRefreshToken(user, { collection: "users" });
-  setAuthCookies(res, accessToken, newRefreshToken);
+  const { token: accessToken } = isResearcher
+    ? signResearcherAccessToken(account)
+    : signAccessToken(account);
+  const rememberMe = decoded.rememberMe !== false;
+  const { token: newRefreshToken } = signRefreshToken(account, { collection, rememberMe });
+  setAuthCookies(res, accessToken, newRefreshToken, { rememberMe });
 
   return sendSuccess(res, 200, "Token refreshed");
 });

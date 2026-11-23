@@ -20,8 +20,9 @@ exports.verifyEmail = asyncHandler(async (req, res) => {
 exports.login = asyncHandler(async (req, res) => {
   const { token, researcher } = await authService.login(req.body);
   await startSession({ req, res, accountId: researcher.id, collection: "researchers" });
-  const { token: refreshToken } = signRefreshToken(researcher, { collection: "researchers" });
-  setAuthCookies(res, token, refreshToken);
+  const rememberMe = req.body.rememberMe === true;
+  const { token: refreshToken } = signRefreshToken(researcher, { collection: "researchers", rememberMe });
+  setAuthCookies(res, token, refreshToken, { rememberMe });
   sendSuccess(res, 200, "Login successful.", { researcher });
 });
 

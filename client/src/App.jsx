@@ -6,6 +6,7 @@ import { getDashboardRoles } from "./config/dashboardRoles";
 import "./App.css";
 import { ToastContainer } from "react-toastify";
 import AccessibilityControls from "./common/components/AccessibilityControls";
+import SupportChatbot from "./common/components/SupportChatbot";
 import SessionActivityMonitor from "./common/components/SessionActivityMonitor";
 import CookieConsentBanner from "./common/cookies/CookieConsentBanner";
 
@@ -214,6 +215,7 @@ function App() {
       </Suspense>
       <ToastContainer />
       <AccessibilityControls />
+      <SupportChatbot />
       <CookieConsentBanner />
     </BrowserRouter>
   );

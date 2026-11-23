@@ -44,12 +44,16 @@ export default function AccessibilityControls() {
 
   return (
     <details className="accessibility-menu">
-      <summary className="accessibility-trigger" aria-label="Accessibility options">
+      <summary
+        className="accessibility-trigger floating-tooltip"
+        aria-label="Accessibility options"
+        data-tooltip="Accessibility options"
+        tabIndex={0}
+      >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
           <circle cx="12" cy="4.5" r="2.2" />
           <path strokeLinecap="round" strokeLinejoin="round" d="M4 8.5h16M12 7v13m0-7-5 7m5-7 5 7" />
         </svg>
-        <span className="accessibility-trigger-label">Accessibility</span>
       </summary>
       <div className="accessibility-panel">
         <h2 className="accessibility-title">Accessibility options</h2>

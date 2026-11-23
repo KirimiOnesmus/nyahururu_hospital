@@ -10,7 +10,7 @@ const toApiError = (error, fallback) => {
   return err;
 };
 
-export const loginUser = async (email, password) => {
+export const loginUser = async (email, password, rememberMe = false) => {
   try {
 
     rotateClientSessionId();
@@ -18,7 +18,7 @@ export const loginUser = async (email, password) => {
     localStorage.removeItem('token');
     localStorage.removeItem('researcher');
 
-    const res = await api.post('/auth/login', { email, password });
+    const res = await api.post('/auth/login', { email, password, rememberMe });
     const data = res.data?.data || res.data;
 
     if (data.user?.role) {
@@ -70,12 +70,13 @@ export const verifyResearcherEmail = async (token, email) => {
 };
 
 
-export const loginResearcher = async (email, password) => {
+export const loginResearcher = async (email, password, rememberMe = false) => {
   try {
     rotateClientSessionId();
     const response = await api.post('/researchers/login', {
       email,
       password,
+      rememberMe,
     });
 
         const data = response.data.data || response.data;

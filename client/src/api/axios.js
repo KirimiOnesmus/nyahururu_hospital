@@ -12,6 +12,7 @@ const api = axios.create({
   withCredentials: true,
 });
 
+let refreshPromise = null;
 
 api.interceptors.request.use(
   (config) => {
@@ -29,7 +30,7 @@ api.interceptors.request.use(
 
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
     const status = error.response?.status;
     const url    = error.config?.url || "";
 
@@ -54,6 +55,35 @@ api.interceptors.response.use(
 
     const isResearchEndpoint = /\/researchers?(\/|$)/.test(url);
     const isAuthEndpoint = url.includes("/change-password") || url.includes("/login");
+    const isRefreshEndpoint = url.includes("/auth/refresh");
+
+    if (status === 401 && isRefreshEndpoint) return Promise.reject(error);
+
+    if (
+      status === 401 &&
+      localStorage.getItem("role") &&
+      !isAuthEndpoint &&
+      error.config &&
+      !error.config?._retriedAfterRefresh
+    ) {
+      const originalRequest = error.config;
+      originalRequest._retriedAfterRefresh = true;
+      refreshPromise ||= api.post("/auth/refresh").finally(() => {
+        refreshPromise = null;
+      });
+
+      try {
+        await refreshPromise;
+        return api(originalRequest);
+      } catch {
+        localStorage.removeItem("role");
+        localStorage.removeItem("collection");
+        localStorage.removeItem("researcher");
+        localStorage.removeItem("token");
+        window.location.assign("/hmis");
+        return new Promise(() => {});
+      }
+    }
 
     if (status === 401 && !isResearchEndpoint) {
       localStorage.removeItem('role');

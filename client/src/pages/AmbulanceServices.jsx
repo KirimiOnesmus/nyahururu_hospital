@@ -169,7 +169,7 @@ const AmbulanceServices = () => {
             aria-label="Back to home"
             className="fixed right-4 z-[110] inline-flex min-w-12 min-h-12 items-center justify-center rounded-full bg-white
                        text-slate-600 text-2xl font-semibold hover:text-blue-600 transition-colors cursor-pointer"
-            style={{ right: "max(1rem, env(safe-area-inset-right, 0px))", bottom: "calc(max(1rem, env(safe-area-inset-bottom, 0px)) + 3.75rem)" }}
+            style={{ right: "max(1rem, env(safe-area-inset-right, 0px))", bottom: "calc(max(1rem, env(safe-area-inset-bottom, 0px)) + 7.5rem)" }}
           >
             <FaHome className="text-md" />
           </button>

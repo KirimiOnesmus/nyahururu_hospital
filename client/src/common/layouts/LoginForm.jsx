@@ -31,6 +31,7 @@ const SUPPORT_EMAIL = "onesmuskirimi64@gmail.com";
 const LoginForm = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [verifying, setVerifying] = useState(false);
@@ -114,7 +115,7 @@ const LoginForm = () => {
     setLoading(true);
     try {
       if (loginType === "staff") {
-        const data = await loginUser(email, password);
+        const data = await loginUser(email, password, rememberMe);
 
         if (data?.user?.role && STAFF_ROLES.includes(data.user.role)) {
           localStorage.setItem("role", data.user.role);
@@ -134,7 +135,7 @@ const LoginForm = () => {
           notify.error("We couldn't sign you in. Check your email and password.");
         }
       } else {
-        const data = await loginResearcher(email, password);
+        const data = await loginResearcher(email, password, rememberMe);
 
         const ROLE_ALIAS = {
           research_committee: "committee",
@@ -276,6 +277,8 @@ const LoginForm = () => {
                 <label className="flex items-center gap-2 min-h-11 cursor-pointer">
                   <input
                     type="checkbox"
+                    checked={rememberMe}
+                    onChange={(event) => setRememberMe(event.target.checked)}
                     className="w-4 h-4 rounded border-line text-primary focus:ring-primary/30"
                   />
                   <span className="text-ink-muted">Remember me</span>

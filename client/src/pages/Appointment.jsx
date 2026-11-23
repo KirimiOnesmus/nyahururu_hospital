@@ -7,7 +7,6 @@ import {
   FaPhone,
   FaStethoscope,
   FaCalendarAlt,
-  FaClock,
   FaCheckCircle,
   FaShieldAlt,
   FaUserFriends,
@@ -66,10 +65,6 @@ const Appointment = () => {
   const [categories, setCategories] = useState([]);
   const [filteredServices, setFilteredServices] = useState([]);
   const [selectedService, setSelectedService] = useState(null);
-  const [availableTimeSlots, setAvailableTimeSlots] = useState([]);
-
-  const [bookedSlots, setBookedSlots] = useState([]);
-  const [loadingSlots, setLoadingSlots] = useState(false);
 
   useEffect(() => {
     const fetchServices = async () => {
@@ -108,79 +103,17 @@ const Appointment = () => {
     }
     setFormData((prev) => ({ ...prev, service: "", time: "" }));
     setSelectedService(null);
-    setAvailableTimeSlots([]);
   }, [formData.category, services]);
 
   useEffect(() => {
     if (formData.service) {
       const service = services.find((s) => String(s.id) === String(formData.service));
       setSelectedService(service);
-      if (service) generateTimeSlots(service.serviceHours);
-      else setAvailableTimeSlots([]);
     } else {
       setSelectedService(null);
-      setAvailableTimeSlots([]);
     }
     setFormData((prev) => ({ ...prev, time: "" }));
   }, [formData.service, services]);
-
-
-  const generateTimeSlots = (serviceHours) => {
-    let startHour = 8;
-    let endHour = 17;
-
-    if (serviceHours) {
-      if (
-        serviceHours.toLowerCase().includes("24/7") ||
-        serviceHours.toLowerCase().includes("24 hours") ||
-        serviceHours.toLowerCase().includes("24-hour")
-      ) {
-        startHour = 0;
-        endHour = 24;
-      } else {
-        const timeMatch = serviceHours.match(/(\d+)\s*(?::?\d*)?\s*(am|pm)\s*(?:to|-|–)\s*(\d+)\s*(?::?\d*)?\s*(am|pm)/i);
-        if (timeMatch) {
-          startHour = parseInt(timeMatch[1]);
-          endHour = parseInt(timeMatch[3]);
-          if (timeMatch[2].toLowerCase() === "pm" && startHour !== 12) startHour += 12;
-          if (timeMatch[4].toLowerCase() === "pm" && endHour !== 12) endHour += 12;
-          if (timeMatch[2].toLowerCase() === "am" && startHour === 12) startHour = 0;
-          if (timeMatch[4].toLowerCase() === "am" && endHour === 12) endHour = 0;
-        }
-     
-      }
-    }
-
-    const slots = [];
-    for (let hour = startHour; hour < endHour; hour++) {
-      const from = `${hour.toString().padStart(2, "0")}:00`;
-      const to = `${(hour + 1).toString().padStart(2, "0")}:00`;
-      slots.push({ value: from, label: `${from} – ${to}` });
-    }
-    setAvailableTimeSlots(slots);
-  };
-
-  
-  useEffect(() => {
-    const fetchBookedSlots = async () => {
-      if (!formData.date || !selectedService?.name) {
-        setBookedSlots([]);
-        return;
-      }
-      try {
-        setLoadingSlots(true);
-        const res = await api.get("/appointments/booked-slots", {
-          params: { date: formData.date, service: selectedService.name },
-        });
-        setBookedSlots(res.data?.bookedSlots || []);
-      } catch {
-        setBookedSlots([]);
-      } finally {
-        setLoadingSlots(false);
-      }
-    };
-    fetchBookedSlots();
-  }, [formData.date, selectedService]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -459,7 +392,6 @@ const Appointment = () => {
                 </select>
                 {selectedService && (
                   <div className="mt-2 bg-blue-50 border border-blue-100 rounded-xl px-4 py-3 text-xs text-blue-800 space-y-1">
-                    <p><span className="font-semibold">Hours:</span> {selectedService.serviceHours}</p>
                     {selectedService.department && (
                       <p><span className="font-semibold">Department:</span> {selectedService.department}</p>
                     )}
@@ -486,43 +418,18 @@ const Appointment = () => {
                   />
                 </Field>
                 <Field label="Preferred Time" required>
-                  <select
+                  <input
+                    type="time"
                     name="time"
                     required
                     value={formData.time}
                     onChange={handleChange}
-                    disabled={!formData.service || !formData.date || loadingSlots}
-                    className={selectClass}
-                  >
-                    <option value="">
-                      {!formData.service
-                        ? "Select a service first"
-                        : !formData.date
-                        ? "Select a date first"
-                        : loadingSlots
-                        ? "Loading available slots…"
-                        : availableTimeSlots.length === 0
-                        ? "No slots available"
-                        : "Select a time slot"}
-                    </option>
-                    {availableTimeSlots.map((slot) => {
-                      const isBooked = bookedSlots.includes(slot.value);
-                      return (
-                        <option key={slot.value} value={slot.value} disabled={isBooked}>
-                          {slot.label}{isBooked ? " (Booked)" : ""}
-                        </option>
-                      );
-                    })}
-                  </select>
-                  {formData.date && formData.service && availableTimeSlots.length > 0 && (
-                    <p className="text-xs text-slate-400 mt-1">
-                      {availableTimeSlots.length - bookedSlots.length} of {availableTimeSlots.length} slots available
-                    </p>
-                  )}
+                    disabled={!formData.service || !formData.date}
+                    className={inputClass}
+                  />
                 </Field>
               </div>
 
-          
               <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex gap-3">
                 <FaExclamationTriangle className="text-amber-500 text-sm shrink-0 mt-0.5" />
                 <p className="text-xs text-slate-700 leading-relaxed">
@@ -547,7 +454,6 @@ const Appointment = () => {
         )}
 
         {/*ANONYMOUS BOOKING */}
-
 
         {bookingType === "anonymous" && (
           <>

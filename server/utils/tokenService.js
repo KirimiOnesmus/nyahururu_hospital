@@ -13,7 +13,7 @@ const cookieOptions = (maxAgeMs) => ({
   // The browser app and API are deployed on different sites (Netlify/Render).
   // Lax cookies are omitted from credentialed cross-site XHR/fetch requests.
   sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-  maxAge: maxAgeMs,
+  ...(Number.isFinite(maxAgeMs) ? { maxAge: maxAgeMs } : {}),
   path: "/",
 });
 
@@ -42,19 +42,19 @@ const signResearcherAccessToken = (researcher) => {
   return { token, jti };
 };
 
-const signRefreshToken = (user, { collection = "users" } = {}) => {
+const signRefreshToken = (user, { collection = "users", rememberMe = true } = {}) => {
   const jti = crypto.randomUUID();
   const token = jwt.sign(
-    { id: user.id, role: user.role, collection, jti, type: "refresh" },
+    { id: user.id, role: user.role, collection, jti, type: "refresh", rememberMe },
     process.env.JWT_REFRESH_SECRET,
     { expiresIn: REFRESH_TOKEN_EXPIRES_IN }
   );
   return { token, jti };
 };
 
-const setAuthCookies = (res, accessToken, refreshToken) => {
-  res.cookie("jwt", accessToken, cookieOptions(ACCESS_COOKIE_MAX_AGE));
-  res.cookie("refreshToken", refreshToken, cookieOptions(REFRESH_COOKIE_MAX_AGE));
+const setAuthCookies = (res, accessToken, refreshToken, { rememberMe = true } = {}) => {
+  res.cookie("jwt", accessToken, cookieOptions(rememberMe ? ACCESS_COOKIE_MAX_AGE : undefined));
+  res.cookie("refreshToken", refreshToken, cookieOptions(rememberMe ? REFRESH_COOKIE_MAX_AGE : undefined));
 };
 
 const clearAuthCookies = (res) => {
