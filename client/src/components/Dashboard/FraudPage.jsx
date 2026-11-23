@@ -1,4 +1,5 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
+import { useSearchParams } from "react-router-dom";
 import api from "../../api/axios";
 import { MdDelete, MdCheckCircle, MdVisibility } from "react-icons/md";
 import {
@@ -75,6 +76,8 @@ const FraudPage = () => {
   const [reportStats, setReportStats] = useState({ total: 0, reviewed: 0, pending: 0, dismissed: 0 });
   const [selectedReport, setSelectedReport] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [searchParams] = useSearchParams();
+  const openedReminderItem = useRef(null);
 
   const fetchReports = useCallback(async () => {
     try {
@@ -99,6 +102,19 @@ const FraudPage = () => {
   useEffect(() => {
     fetchReports();
   }, [fetchReports]);
+
+  useEffect(() => {
+    const reminderItemId = searchParams.get("reminderItem");
+    if (!reminderItemId || openedReminderItem.current === reminderItemId) return;
+    openedReminderItem.current = reminderItemId;
+
+    api.get(`/fraud/${encodeURIComponent(reminderItemId)}`)
+      .then((res) => {
+        setSelectedReport(res.data?.report || res.data);
+        setModalOpen(true);
+      })
+      .catch(() => notify.error("Could not open the issue report from this reminder"));
+  }, [searchParams]);
 
   useEffect(() => {
     const timer = setTimeout(() => { setPage(1); setDebouncedSearch(search.trim()); }, 300);

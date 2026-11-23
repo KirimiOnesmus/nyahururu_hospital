@@ -201,7 +201,7 @@ const Sidebar = () => {
         {
           title: "Fraud Reports",
           path: "/dashboard/fraud",
-          roles: ["superadmin", "it", "admin"],
+          roles: ["superadmin", "it", "admin", "communication"],
           icon: IconWarning,
         },
       ],

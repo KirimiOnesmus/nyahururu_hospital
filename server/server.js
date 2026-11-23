@@ -11,6 +11,7 @@ const cron = require("node-cron");
 const { run: runResearchExpiryJob } = require("./scripts/researchExpiryJob");
 
 const { run: runReviewerReminderJob } = require("./scripts/reviewerReminderJob");
+const { run: runFeedbackReminderJob } = require("./scripts/feedbackReminderJob");
 const { purgeImportData } = require("./services/import/cleanup");
 
 const PORT = process.env.PORT || 5000;
@@ -73,6 +74,19 @@ const bootstrap = async () => {
   } else {
     logger.info(
       "Reviewer reminder job in-process schedule disabled (REVIEWER_REMINDER_CRON_ENABLED=false) — ensure an external cron is configured.",
+    );
+  }
+
+  if (process.env.FEEDBACK_REMINDER_CRON_ENABLED !== "false") {
+    cron.schedule("*/15 * * * *", () => {
+      runFeedbackReminderJob({ closeConnection: false }).catch((err) => {
+        logger.error({ err }, "Feedback reminder job failed");
+      });
+    });
+    logger.info("Feedback and reported-issue reminders scheduled (every 15 minutes)");
+  } else {
+    logger.info(
+      "Feedback reminder job in-process schedule disabled (FEEDBACK_REMINDER_CRON_ENABLED=false) — ensure an external cron is configured.",
     );
   }
 

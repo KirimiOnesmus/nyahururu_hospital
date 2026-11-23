@@ -24,11 +24,11 @@ const submitLimiter = rateLimit({
 
 router.post('/', submitLimiter, validate(fraudReportSchema), submitFraudReport);
 
-router.get('/', verifyToken, authorizeRoles('admin', 'communication','it'), getAllFraudReports);
+router.get('/', verifyToken, authorizeRoles('admin', 'superadmin', 'communication', 'it'), getAllFraudReports);
 
-router.get('/:id', verifyToken, authorizeRoles('admin', 'communication', 'it'), getFraudReportById);
+router.get('/:id', verifyToken, authorizeRoles('admin', 'superadmin', 'communication', 'it'), getFraudReportById);
 
-router.put('/:id/status', verifyToken, authorizeRoles('admin', 'communication', "it"), updateFraudStatus);
+router.put('/:id/status', verifyToken, authorizeRoles('admin', 'superadmin', 'communication', 'it'), updateFraudStatus);
 
 
 router.delete('/:id', verifyToken, authorizeRoles('admin'), deleteFraudReport);

@@ -165,7 +165,7 @@ export const DASHBOARD_NAV = [
       {
         title: "Fraud Reports",
         path: "/dashboard/fraud",
-        roles: ["superadmin", "it", "admin"],
+        roles: ["superadmin", "it", "admin", "communication"],
         icon: FaExclamationTriangle,
       },
     ],

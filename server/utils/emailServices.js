@@ -441,6 +441,53 @@ exports.sendFeedbackReplyEmail = async (
     HMIS_NAME,
   );
 
+exports.sendUnresolvedWorkReminder = async ({
+  email,
+  recipientName,
+  workType,
+  workId,
+  dashboardPath,
+  submittedAt,
+}) => {
+  const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[character]);
+  const safeName = escapeHtml(recipientName || "team member");
+  const safeWorkType = escapeHtml(workType);
+  const safeWorkId = escapeHtml(workId);
+  const formattedDate = submittedAt
+    ? new Date(submittedAt).toLocaleString("en-KE", { timeZone: "Africa/Nairobi" })
+    : "Not available";
+  const safeDate = escapeHtml(formattedDate);
+  const dashboardUrl = FRONTEND_URL ? new URL(dashboardPath, FRONTEND_URL).toString() : null;
+
+  return sendMail(
+    email,
+    `Action required: ${workType} #${workId} is still unhandled`,
+    hmisShell(`
+      <h2 style="color:#1A3C6E;margin-top:0;">Unresolved item needs attention</h2>
+      <p style="color:#374151;line-height:1.7;">Hello ${safeName},</p>
+      <p style="color:#374151;line-height:1.7;">
+        The following item is still waiting to be handled. Please review it in the staff dashboard.
+      </p>
+      ${detailTable([
+        ["Item", `${safeWorkType} #${safeWorkId}`],
+        ["Submitted", safeDate],
+        ["Status", "Awaiting handling"],
+      ])}
+      ${dashboardUrl ? btn(dashboardUrl, "Open staff dashboard") : `<p>Sign in and open ${escapeHtml(dashboardPath)}.</p>`}
+      <p style="color:#6b7280;font-size:12px;line-height:1.6;">
+        This reminder contains no submission details. Review the item in the authenticated dashboard.
+      </p>
+    `),
+    HMIS_NAME,
+  );
+};
+
 exports.sendDonorRegistrationEmail = async (donorData) => {
   const { fullName, email, donorId, donationDate, donationTime } = donorData;
   const formattedDate = new Date(`${donationDate}T00:00:00Z`).toLocaleDateString("en-KE", {

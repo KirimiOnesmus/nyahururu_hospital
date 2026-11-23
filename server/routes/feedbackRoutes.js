@@ -13,16 +13,16 @@ const { verifyToken, authorizeRoles } = require('../middleware/auth');
 
 router.post('/', submitFeedback);
 
-router.get('/', verifyToken, authorizeRoles('admin', 'communication', 'it'), getAllFeedback);
+router.get('/', verifyToken, authorizeRoles('admin', 'superadmin', 'communication', 'it'), getAllFeedback);
 
 
-router.get('/:id', verifyToken, authorizeRoles('admin', 'communication', 'it'), getFeedbackById);
+router.get('/:id', verifyToken, authorizeRoles('admin', 'superadmin', 'communication', 'it'), getFeedbackById);
 
 
-router.put('/:id/respond', verifyToken, authorizeRoles('admin', 'communication', 'it'), respondToFeedback);
+router.put('/:id/respond', verifyToken, authorizeRoles('admin', 'superadmin', 'communication', 'it'), respondToFeedback);
 
 
-router.post('/reply/:id', verifyToken, authorizeRoles('admin', 'communication', 'it'), respondToFeedback);
+router.post('/reply/:id', verifyToken, authorizeRoles('admin', 'superadmin', 'communication', 'it'), respondToFeedback);
 
 
 router.delete('/:id', verifyToken, authorizeRoles('admin'), deleteFeedback);

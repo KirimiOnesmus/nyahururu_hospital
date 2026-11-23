@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import api from "../../api/axios";
 import {
   FaSearch,
@@ -78,6 +79,8 @@ const FeedbackPage = () => {
   const [selectedFeedback, setSelectedFeedback] = useState(null);
   const [replyMessage, setReplyMessage] = useState("");
   const [replySending, setReplySending] = useState(false);
+  const [searchParams] = useSearchParams();
+  const openedReminderItem = useRef(null);
 
   const fetchFeedback = useCallback(async () => {
     try {
@@ -102,6 +105,19 @@ const FeedbackPage = () => {
   useEffect(() => {
     fetchFeedback();
   }, [fetchFeedback]);
+
+  useEffect(() => {
+    const reminderItemId = searchParams.get("reminderItem");
+    if (!reminderItemId || openedReminderItem.current === reminderItemId) return;
+    openedReminderItem.current = reminderItemId;
+
+    api.get(`/feedback/${encodeURIComponent(reminderItemId)}`)
+      .then((res) => {
+        setSelectedFeedback(res.data);
+        setViewModalOpen(true);
+      })
+      .catch(() => notify.error("Could not open the feedback item from this reminder"));
+  }, [searchParams]);
 
   useEffect(() => {
     const timer = setTimeout(() => { setPage(1); setDebouncedSearch(search.trim()); }, 300);
