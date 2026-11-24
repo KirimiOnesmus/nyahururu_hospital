@@ -31,6 +31,15 @@ export const loginUser = async (email, password, rememberMe = false) => {
     throw toApiError(error, 'Login failed');
   }
 };
+
+export const contactAdministrator = async (request) => {
+  try {
+    const response = await api.post("/auth/contact-administrator", request);
+    return response.data?.data || response.data;
+  } catch (error) {
+    throw toApiError(error, "Could not send your request.");
+  }
+};
  
 
 export const registerResearcher = async (formData) => {
@@ -251,6 +260,7 @@ export const getUserDisplayName = () => {
 export default {
   // Generic
   loginUser,
+  contactAdministrator,
 
   // Researcher auth
   registerResearcher,

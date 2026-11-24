@@ -4,6 +4,7 @@ import {
   loginUser,
   loginResearcher,
   verifyResearcherEmail,
+  contactAdministrator,
 } from "../../api/auth";
 import notify from "../../common/utils/notify";
 import ChangePasswordModal from "../../components/modals/ChangePasswordModal";
@@ -26,7 +27,6 @@ const STAFF_ROLES = [
 ];
 
 const RESEARCHER_REGISTER_PATH = "/research/register";
-const SUPPORT_EMAIL = "onesmuskirimi64@gmail.com";
 
 const LoginForm = () => {
   const [email, setEmail] = useState("");
@@ -39,6 +39,10 @@ const LoginForm = () => {
   const [fieldErrors, setFieldErrors] = useState({});
   const [showChangePassword, setShowChangePassword] = useState(false);
   const [tempPassword, setTempPassword] = useState("");
+  const [showAdminContact, setShowAdminContact] = useState(false);
+  const [sendingAdminContact, setSendingAdminContact] = useState(false);
+  const [adminContactSent, setAdminContactSent] = useState(false);
+  const [adminContactForm, setAdminContactForm] = useState({ name: "", email: "", message: "", website: "" });
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
@@ -161,10 +165,31 @@ const LoginForm = () => {
     if (loginType === "researcher") {
       navigate(RESEARCHER_REGISTER_PATH);
     } else {
-      window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(
-        "New staff account request"
-      )}`;
+      setAdminContactForm((current) => ({ ...current, email: email.trim() }));
+      setAdminContactSent(false);
+      setShowAdminContact(true);
     }
+  };
+
+  const handleAdminContactSubmit = async (event) => {
+    event.preventDefault();
+    setSendingAdminContact(true);
+    try {
+      await contactAdministrator(adminContactForm);
+      setAdminContactSent(true);
+      notify.success("Your request has been sent to the administrator team.");
+    } catch (error) {
+      notify.error(error.message || "Could not send your request. Please try again later.");
+    } finally {
+      setSendingAdminContact(false);
+    }
+  };
+
+  const closeAdminContact = () => {
+    if (sendingAdminContact) return;
+    setShowAdminContact(false);
+    setAdminContactSent(false);
+    setAdminContactForm({ name: "", email: "", message: "", website: "" });
   };
 
   const handlePasswordChanged = () => {
@@ -331,6 +356,57 @@ const LoginForm = () => {
         onSuccess={handlePasswordChanged}
         onLogout={handlePasswordLogout}
       />
+
+      {showAdminContact && (
+        <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/55 p-4" role="presentation" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) closeAdminContact();
+        }}>
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="admin-contact-title"
+            className="w-full max-w-lg rounded-2xl border border-line bg-surface p-6 shadow-2xl sm:p-8"
+          >
+            <div className="mb-5 flex items-start justify-between gap-4">
+              <div>
+                <h2 id="admin-contact-title" className="text-xl font-bold text-ink">Contact the administrator team</h2>
+                <p className="mt-1 text-sm text-ink-muted">Send a request to the hospital administrators. Do not include your password or medical details.</p>
+              </div>
+              <button type="button" onClick={closeAdminContact} disabled={sendingAdminContact} aria-label="Close contact form" className="min-h-11 min-w-11 rounded-lg text-ink-muted hover:bg-canvas">×</button>
+            </div>
+
+            {adminContactSent ? (
+              <div role="status" className="space-y-5">
+                <Alert variant="success">Your request was sent to the administrator team. They can reply to the email address you provided.</Alert>
+                <Button type="button" className="w-full" onClick={closeAdminContact}>Close</Button>
+              </div>
+            ) : (
+              <form className="space-y-4" onSubmit={handleAdminContactSubmit}>
+                <label className="block text-sm font-medium text-ink">
+                  Your name
+                  <input required minLength={2} maxLength={100} autoComplete="name" value={adminContactForm.name} onChange={(event) => setAdminContactForm((current) => ({ ...current, name: event.target.value }))} className="mt-1.5 min-h-11 w-full rounded-lg border border-line bg-canvas px-3 text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+                </label>
+                <label className="block text-sm font-medium text-ink">
+                  Email address
+                  <input required type="email" maxLength={255} autoComplete="email" value={adminContactForm.email} onChange={(event) => setAdminContactForm((current) => ({ ...current, email: event.target.value }))} className="mt-1.5 min-h-11 w-full rounded-lg border border-line bg-canvas px-3 text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+                </label>
+                <label className="block text-sm font-medium text-ink">
+                  How can the administrators help?
+                  <textarea required minLength={10} maxLength={2000} rows={4} value={adminContactForm.message} onChange={(event) => setAdminContactForm((current) => ({ ...current, message: event.target.value }))} className="mt-1.5 w-full resize-y rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+                </label>
+                <div className="hidden" aria-hidden="true">
+                  <label htmlFor="admin-contact-website">Leave this field empty</label>
+                  <input id="admin-contact-website" name="website" tabIndex={-1} autoComplete="off" value={adminContactForm.website} onChange={(event) => setAdminContactForm((current) => ({ ...current, website: event.target.value }))} />
+                </div>
+                <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
+                  <Button type="button" variant="secondary" onClick={closeAdminContact} disabled={sendingAdminContact}>Cancel</Button>
+                  <Button type="submit" loading={sendingAdminContact} loadingText="Sending…">Send request</Button>
+                </div>
+              </form>
+            )}
+          </section>
+        </div>
+      )}
     </div>
   );
 };

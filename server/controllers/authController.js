@@ -15,6 +15,50 @@ const {
   revokeAuthSession,
 } = require("../utils/tokenService");
 const { startSession, assertSessionActive } = require("../services/activeSessionService");
+const { z } = require("zod");
+const { sendAdministratorContactRequest } = require("../utils/emailServices");
+
+const adminContactRequestSchema = z.object({
+  name: z.string().trim().min(2).max(100),
+  email: z.string().trim().email().max(255),
+  message: z.string().trim().min(10).max(2000),
+  website: z.string().max(200).optional(),
+}).strict();
+
+exports.contactAdministrator = asyncHandler(async (req, res) => {
+  const parsed = adminContactRequestSchema.safeParse(req.body);
+  if (!parsed.success) {
+    throw new AppError("Enter your name, a valid email address, and a request of 10 to 2,000 characters.", 400,
+      parsed.error.issues.map((issue) => ({ field: issue.path.join("."), message: issue.message })));
+  }
+
+  const { name, email, message, website } = parsed.data;
+  // Silently accept honeypot submissions without forwarding them to staff.
+  if (website?.trim()) return sendSuccess(res, 202, "Your request has been sent to the administrator team.");
+
+  const admins = await User.findAll({
+    where: { role: ["admin", "superadmin"], isActive: true, emailVerified: true },
+    attributes: ["email"],
+  });
+  const configuredRecipients = (process.env.ADMIN_CONTACT_EMAILS || "")
+    .split(",")
+    .map((address) => address.trim().toLowerCase())
+    .filter(Boolean);
+  const recipients = [...new Set([
+    ...admins.map((admin) => admin.email?.trim().toLowerCase()).filter(Boolean),
+    ...configuredRecipients,
+  ])];
+  if (!recipients.length) throw new AppError("The administrator contact channel is temporarily unavailable. Please try again later.", 503);
+
+  const deliveries = await Promise.all(recipients.map((recipient) =>
+    sendAdministratorContactRequest({ recipient, name, email, message }),
+  ));
+  if (!deliveries.some(Boolean)) {
+    throw new AppError("We could not send your request just now. Please try again later.", 503);
+  }
+
+  return sendSuccess(res, 202, "Your request has been sent to the administrator team.");
+});
 
 
 exports.login = asyncHandler(async (req, res) => {

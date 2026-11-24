@@ -39,7 +39,7 @@ initializeTransporter();
 
 //  INTERNAL SEND HELPER 
 
-const sendMail = async (to, subject, html, fromLabel = null) => {
+const sendMail = async (to, subject, html, fromLabel = null, mailOptions = {}) => {
   if (!transporter || !transporterReady) {
     console.error(
       `[Email] Transporter not ready. Skipping: "${subject}" → ${to}`,
@@ -51,7 +51,7 @@ const sendMail = async (to, subject, html, fromLabel = null) => {
     const senderAddress = process.env.EMAIL_FROM || "info@ncrh.laikipia.go.ke";
     const from = fromLabel ? `"${fromLabel}" <${senderAddress}>` : senderAddress;
 
-    const result = await transporter.sendMail({ from, to, subject, html });
+    const result = await transporter.sendMail({ from, to, subject, html, ...mailOptions });
     console.log(`[Email] Sent: "${subject}" → ${to} (${result.messageId})`);
     return result;
   } catch (err) {
@@ -485,6 +485,39 @@ exports.sendUnresolvedWorkReminder = async ({
       </p>
     `),
     HMIS_NAME,
+  );
+};
+
+exports.sendAdministratorContactRequest = async ({ email, name, message, recipient }) => {
+  const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[character]);
+  const safeName = escapeHtml(name);
+  const safeEmail = escapeHtml(email);
+  const safeMessage = escapeHtml(message).replace(/\r?\n/g, "<br>");
+
+  return sendMail(
+    recipient,
+    "Login page administrator contact request",
+    hmisShell(`
+      <h2 style="color:#1A3C6E;margin-top:0;">Administrator contact request</h2>
+      <p style="color:#374151;line-height:1.7;">Someone used the contact form on the staff login page.</p>
+      ${detailTable([
+        ["Name", safeName],
+        ["Email", safeEmail],
+      ])}
+      <div style="background:#f3f4f6;padding:16px;border-left:4px solid #1A3C6E;margin:20px 0;">
+        <p style="color:#374151;font-size:13px;margin:0 0 6px;font-weight:bold;">Request</p>
+        <p style="color:#374151;margin:0;line-height:1.7;">${safeMessage}</p>
+      </div>
+      <p style="color:#6b7280;font-size:12px;line-height:1.6;">Reply directly to the requester using the email address above. The login form does not ask for or send passwords.</p>
+    `),
+    HMIS_NAME,
+    { replyTo: email },
   );
 };
 
