@@ -18,6 +18,7 @@ import {
   FaGavel,
   FaClipboardCheck,
   FaFileUpload,
+  FaChartBar,
 } from "react-icons/fa";
 import { BiSolidDonateHeart } from "react-icons/bi";
 
@@ -33,6 +34,7 @@ export const DASHBOARD_NAV = [
         icon: FaTh,
       },
       { title: "Hospitals", path: "/dashboard/hospitals", roles: ["superadmin"], icon: FaHospital },
+      { title: "Website Analytics", path: "/dashboard/analytics", roles: ["admin", "superadmin"], icon: FaChartBar },
       {
         title: "Appointments",
         path: "/dashboard/appointments",

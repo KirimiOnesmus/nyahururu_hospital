@@ -19,7 +19,6 @@ export function readCookieConsent() {
         ...DEFAULT_COOKIE_CATEGORIES,
         ...saved.categories,
         essential: true,
-        analytics: false,
       },
     };
   } catch {

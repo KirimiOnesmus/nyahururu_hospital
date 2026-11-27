@@ -71,6 +71,7 @@ const auditLogRoutes         = require("./routes/auditLogRoutes");
 const systemRoutes           = require("./routes/systemRoutes");
 const publicInformationRoutes = require("./routes/publicInformationRoutes");
 const sessionRoutes          = require("./routes/sessionRoutes");
+const analyticsRoutes        = require("./routes/analyticsRoutes");
 
 // Research & Payments
 const researchRoutes         = require("./routes/researchRoutes");
@@ -95,7 +96,7 @@ const buildProductionCSP = () => {
     useDefaults: false,
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'"],
+      scriptSrc: ["'self'", "https://www.googletagmanager.com"],
       styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
       imgSrc: [
         "'self'",
@@ -105,7 +106,7 @@ const buildProductionCSP = () => {
         "https://*.gstatic.com",
         ...selfOrigins,
       ],
-      connectSrc: ["'self'", ...selfOrigins],
+      connectSrc: ["'self'", "https://www.google-analytics.com", "https://analytics.google.com", ...selfOrigins],
       fontSrc: ["'self'", "data:", "https://fonts.gstatic.com"],
       frameSrc: ["https://www.google.com", "https://maps.google.com"],
       childSrc: ["https://www.google.com", "https://maps.google.com"],
@@ -266,6 +267,7 @@ app.use("/api/auth",        authLimiter, authRoutes);
 app.use("/api/users",       userRoutes);
 app.use("/api/profile",     profileRoutes);
 app.use("/api/sessions",    sessionRoutes);
+app.use("/api/analytics",   analyticsRoutes);
 app.use("/api/researchers", authLimiter, researcherAuthRoutes);
 app.use("/api/reviewers",   reviewerRoutes);
 

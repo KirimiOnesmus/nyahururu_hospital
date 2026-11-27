@@ -14,6 +14,11 @@ const CATEGORY_OPTIONS = [
     title: "Embedded maps",
     description: "Load Google Maps on the Contact page. Google may store cookies when the map loads.",
   },
+  ...(import.meta.env.VITE_GA4_MEASUREMENT_ID ? [{
+    key: "analytics",
+    title: "Website analytics",
+    description: "Allow Google Analytics 4 to measure aggregate public website visits and page usage. Form contents, health information, account details, and URL query strings are not sent.",
+  }] : []),
 ];
 
 export default function CookieConsentBanner() {
@@ -26,8 +31,8 @@ export default function CookieConsentBanner() {
 
   if (consent && !settingsOpen) return null;
 
-  const acceptAll = () => saveConsent({ ...draft, preferences: true, maps: true });
-  const rejectOptional = () => saveConsent({ ...draft, preferences: false, maps: false });
+  const acceptAll = () => saveConsent({ ...draft, preferences: true, maps: true, analytics: Boolean(import.meta.env.VITE_GA4_MEASUREMENT_ID) });
+  const rejectOptional = () => saveConsent({ ...draft, preferences: false, maps: false, analytics: false });
 
   return (
     <section
@@ -46,7 +51,7 @@ export default function CookieConsentBanner() {
           <p className="mt-2 text-sm leading-relaxed text-ink-muted">
             We use essential storage for security and core site functions. Optional preference storage
             remembers display choices, and the Contact page can load a Google Map. Optional categories
-            stay off until you choose them. We do not currently use analytics or advertising cookies.
+            stay off until you choose them. Website analytics are optional and used only for aggregate public traffic reporting.
           </p>
         </div>
 
@@ -78,17 +83,15 @@ export default function CookieConsentBanner() {
             </label>
           ))}
 
-          <div className="flex items-start justify-between gap-4 p-4">
+          {import.meta.env.VITE_GA4_MEASUREMENT_ID && <div className="flex items-start justify-between gap-4 p-4">
             <div>
-              <h3 className="text-sm font-semibold text-ink">Analytics and advertising</h3>
+              <h3 className="text-sm font-semibold text-ink">Website analytics</h3>
               <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-                These would measure site visits or personalize ads. We do not currently use them.
+                Google Analytics 4 measures aggregate use of public website pages after you opt in. Advertising features are disabled.
               </p>
             </div>
-            <span className="shrink-0 rounded-full bg-canvas px-3 py-1 text-xs font-semibold text-ink-muted">
-              Not in use
-            </span>
-          </div>
+            <span className="shrink-0 rounded-full bg-canvas px-3 py-1 text-xs font-semibold text-ink-muted">Optional</span>
+          </div>}
         </div>
 
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">

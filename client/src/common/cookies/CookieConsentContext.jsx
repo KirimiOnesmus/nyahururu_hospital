@@ -28,7 +28,6 @@ export function CookieConsentProvider({ children }) {
         ...DEFAULT_COOKIE_CATEGORIES,
         ...categories,
         essential: true,
-        analytics: false,
       },
     };
     try {

@@ -333,13 +333,18 @@ const PrivacyPolicy = () => {
                   The Contact page includes an optional Google Maps embed. It
                   stays blocked unless you allow embedded maps; Google may
                   receive information from your browser and set its own cookies
-                  when the map loads. The website does not currently use
-                  analytics or advertising cookies.
+                  when the map loads. If configured, Google Analytics 4 may be
+                  enabled only after you consent to website analytics. It is
+                  used for aggregate public page usage; advertising features
+                  are disabled, and form contents, health information, account
+                  details, and URL query strings are not sent to Google
+                  Analytics.
                 </p>
 
                 <p className="mt-3">
                   You can accept all optional categories, reject them, or
-                  customize your choices in the cookie notice. To change a
+                  customize your choices in the cookie notice, including
+                  withdrawing analytics consent. To change a
                   saved choice later, use “Cookie settings” in the website
                   footer. Rejecting optional categories does not prevent access
                   to core website functions; the embedded map remains unavailable

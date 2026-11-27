@@ -23,6 +23,7 @@ import {
   IconHeart,
   IconMenu,
   IconClose,
+  IconChart,
 } from "../../common/icons";
 import ThemeToggle from "../../common/components/ThemeToggle";
 import api from "../../api/axios";
@@ -53,6 +54,7 @@ const Sidebar = () => {
           roles: ["superadmin", "admin", "it", "doctor", "communication", "research"],
           icon: IconGrid,
         },
+        { title: "Website Analytics", path: "/dashboard/analytics", roles: ["admin", "superadmin"], icon: IconChart },
         {
           title: "Hospitals",
           path: "/dashboard/hospitals",

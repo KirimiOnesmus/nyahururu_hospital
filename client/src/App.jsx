@@ -9,6 +9,7 @@ import AccessibilityControls from "./common/components/AccessibilityControls";
 import SupportChatbot from "./common/components/SupportChatbot";
 import SessionActivityMonitor from "./common/components/SessionActivityMonitor";
 import CookieConsentBanner from "./common/cookies/CookieConsentBanner";
+import GoogleAnalytics from "./common/analytics/GoogleAnalytics";
 
 
 const PageLoader = () => (
@@ -103,6 +104,7 @@ const Donations = lazy(() => import("./components/Dashboard/Donations"));
 const AuditLogPage = lazy(() => import("./components/Dashboard/AuditLog"));
 const SuperAdminSystem = lazy(() => import("./components/Dashboard/SuperAdmin"));
 const ImportPage = lazy(() => import("./components/Dashboard/ImportPage"));
+const AnalyticsPage = lazy(() => import("./components/Dashboard/AnalyticsPage"));
 
 
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
@@ -116,6 +118,7 @@ function App() {
   return (
     <BrowserRouter>
       <SessionActivityMonitor />
+      <GoogleAnalytics />
       <ScrollBehaviour />
       <Suspense fallback={<PageLoader />}>
         <Routes>
@@ -188,6 +191,7 @@ function App() {
           <Route path="/dashboard" element={<Sidebar />}>
             <Route path="/dashboard" element={<Guarded path="/dashboard"><Dashboard /></Guarded>} />
             <Route path="/dashboard/users" element={<Guarded path="/dashboard/users"><Users /></Guarded>} />
+            <Route path="/dashboard/analytics" element={<Guarded path="/dashboard/analytics"><AnalyticsPage /></Guarded>} />
             <Route path="/dashboard/appointments" element={<Guarded path="/dashboard/appointments"><AppointmentPg /></Guarded>} />
             <Route path="/dashboard/news" element={<Guarded path="/dashboard/news"><News /></Guarded>} />
             <Route path="/dashboard/events" element={<Guarded path="/dashboard/events"><Events /></Guarded>} />
