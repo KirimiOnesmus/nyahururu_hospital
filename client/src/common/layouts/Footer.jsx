@@ -17,7 +17,6 @@ const Footer = () => {
     { label: "Report Fraud", path: "/report-fraud" },
     { label: "Careers", path: "/careers" },
     { label: "Downloads", path: "/downloads" },
-    { label: "Research", path: "/research" },
     { label: "Gallery", path: "/gallery" },
   ];
 

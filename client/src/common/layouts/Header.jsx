@@ -95,7 +95,14 @@ const Header = () => {
         { name: "Careers", path: "/careers" },
       ],
     },
-    { name: "Our Departments", dropdown: "departments", items: divisions },
+    {
+      name: "Our Departments",
+      dropdown: "departments",
+      items: [
+        ...divisions.map((name) => ({ name, path: `/services?division=${encodeURIComponent(name)}` })),
+        { name: "Research", path: "/research" },
+      ],
+    },
     { name: "Our Specialists", path: "/doctors" },
     {
       name: "Contact Us",
@@ -215,20 +222,17 @@ const Header = () => {
                   {activeDropdown === link.dropdown && (
                     <DropdownPanel variant={link.dropdown}>
                       {link.dropdown === "departments" ? (
-                        loadingDivisions ? (
-                          <div className="px-4 py-3 text-sm text-white/80">Loading departments…</div>
-                        ) : divisions.length === 0 ? (
-                          <div className="px-4 py-3 text-sm text-white/80">No departments listed</div>
-                        ) : (
-                          divisions.map((d) => (
+                        <>
+                          {loadingDivisions && <div className="px-4 py-3 text-sm text-white/80">Loading departments…</div>}
+                          {link.items.map((item) => (
                             <DropdownItem
-                              key={d}
-                              label={d}
-                              onClick={() => goTo(`/services?division=${encodeURIComponent(d)}`)}
-                              active={search.includes(encodeURIComponent(d))}
+                              key={item.path}
+                              label={item.name}
+                              onClick={() => goTo(item.path)}
+                              active={item.path === "/research" ? pathname === item.path : search.includes(encodeURIComponent(item.name))}
                             />
-                          ))
-                        )
+                          ))}
+                        </>
                       ) : (
                         link.items?.map((it) => (
                           <DropdownItem
@@ -362,22 +366,19 @@ const Header = () => {
                       {activeDropdown === link.dropdown && (
                           <div className="ml-0 mt-1 bg-[#2f508e] space-y-0">
                           {link.dropdown === "departments" ? (
-                            loadingDivisions ? (
-                              <p className="py-2 text-xs text-white/80">Loading departments…</p>
-                            ) : divisions.length === 0 ? (
-                              <p className="py-2 text-xs text-white/80">No departments listed</p>
-                            ) : (
-                              divisions.map((d) => (
+                            <>
+                              {loadingDivisions && <p className="py-2 text-xs text-white/80">Loading departments…</p>}
+                              {link.items.map((item) => (
                                 <button
-                                  key={d}
+                                  key={item.path}
                                   type="button"
-                                  onClick={() => goTo(`/services?division=${encodeURIComponent(d)}`)}
-                                    className={`w-full text-left min-h-11 px-3 py-2 text-sm text-white border-b border-white/30 ${search.includes(encodeURIComponent(d)) ? "bg-[#1f477f] font-semibold" : "hover:bg-[#214982]"}`}
+                                  onClick={() => goTo(item.path)}
+                                  className={`w-full text-left min-h-11 px-3 py-2 text-sm text-white border-b border-white/30 ${item.path === "/research" ? pathname === item.path ? "bg-[#1f477f] font-semibold" : "hover:bg-[#214982]" : search.includes(encodeURIComponent(item.name)) ? "bg-[#1f477f] font-semibold" : "hover:bg-[#214982]"}`}
                                 >
-                                  {d}
+                                  {item.name}
                                 </button>
-                              ))
-                            )
+                              ))}
+                            </>
                           ) : (
                             link.items?.map((it) => (
                               <button

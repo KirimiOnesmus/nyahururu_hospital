@@ -36,7 +36,7 @@ const LIFECYCLE = [
     icon: FaFileAlt,
     title: "Initial Proposal",
     type: "Type A — Full Committee Review",
-    desc: "Submit a structured research proposal with SERU-required fields: objectives, methodology, ethics considerations, budget, and study counties. A one-time M-Pesa fee is collected before submission.",
+    desc: "Submit a structured research proposal covering objectives, methodology, ethics considerations, budget, and study counties. A one-time M-Pesa fee is collected before submission.",
     badge: "Paid submission",
     badgeColor: "bg-blue-100 text-blue-700",
     bg: "from-blue-50 to-blue-100",
@@ -46,7 +46,7 @@ const LIFECYCLE = [
     icon: FaClipboardCheck,
     title: "Review & Approval",
     type: "Minimum 2 Reviewers + Committee",
-    desc: "At least two independent reviewers evaluate your protocol using SERU criteria. On approval by all reviewers, the research committee casts the final vote. A unique SERU number is issued on approval.",
+    desc: "At least two independent reviewers evaluate your protocol using the published review criteria. On approval by all reviewers, the research committee casts the final vote. A unique study reference number is issued on approval.",
     badge: "12-month validity",
     badgeColor: "bg-green-100 text-green-700",
     bg: "from-green-50 to-green-100",
@@ -83,14 +83,14 @@ const HOW_IT_WORKS = [
     step: "03",
     icon: FaFileAlt,
     title: "Submit Protocol",
-    desc: "Fill in the SERU-aligned proposal form with ethics, methodology, and study details. Upload your protocol PDF.",
+    desc: "Fill in the research proposal form with ethics, methodology, and study details. Upload your protocol PDF.",
     color: "purple",
   },
   {
     step: "04",
     icon: FaGavel,
     title: "Committee Approval",
-    desc: "Reviewers evaluate your protocol. On approval, the committee issues a SERU number with 12-month validity.",
+    desc: "Reviewers evaluate your protocol. On approval, the committee issues a study reference number with 12-month validity.",
     color: "amber",
   },
 ];
@@ -129,8 +129,8 @@ const SUBMISSION_TYPES = [
 const FEATURES = [
   {
     icon: FaShieldAlt,
-    title: "SERU-Aligned Standards",
-    desc: "Every submission follows KEMRI Scientific and Ethics Review Unit protocols, ensuring compliance with ICH-GCP and the Helsinki Declaration.",
+    title: "NACOSTI Research Guidance",
+    desc: "Researchers should secure the applicable NACOSTI research licence and follow relevant ethics review, ICH-GCP, and Helsinki Declaration requirements.",
     color: "text-blue-600",
     bg: "bg-blue-50",
   },
@@ -232,7 +232,7 @@ const Research = () => {
 
             <p className="text-lg md:text-xl text-blue-100 max-w-2xl mx-auto leading-relaxed mb-10">
               Submit research proposals, track reviews, and receive ethics
-              approval — all through one portal aligned to KEMRI SERU standards.
+              approval — all through one portal supporting research submissions and NACOSTI licensing requirements.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -295,7 +295,8 @@ const Research = () => {
               <p className="text-gray-600 leading-relaxed mb-4">
                 The NCRH Research Ethics Portal provides a structured, transparent
                 process for submitting research proposals for scientific and ethics
-                review. Aligned with KEMRI SERU standards, the portal supports the
+                review. The portal supports research submissions, while researchers are responsible for obtaining
+                any applicable NACOSTI licence. It supports the
                 full research lifecycle — from initial submission through annual
                 renewals to study closure.
               </p>
@@ -339,7 +340,7 @@ const Research = () => {
                 From Submission to Approval
               </h2>
               <p className="text-gray-500 max-w-xl mx-auto">
-                Every research protocol follows a structured SERU-aligned review
+                Every research protocol follows a structured research review
                 path to ensure scientific rigour and ethical compliance.
               </p>
             </div>

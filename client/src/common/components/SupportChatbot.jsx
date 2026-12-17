@@ -45,7 +45,7 @@ const PUBLIC_RESEARCH_GUIDES = [
   },
   {
     question: "How do I submit a research proposal?",
-    answer: "Create a researcher account, complete the SERU-aligned proposal form, and upload the protocol. The public portal describes a one-time M-Pesa submission fee; check the portal for current instructions.",
+    answer: "Create a researcher account, complete the research proposal form, and upload the protocol. Researchers should obtain the applicable NACOSTI licence. The public portal describes a one-time M-Pesa submission fee; check the portal for current instructions.",
     link: { to: "/research", label: "Research portal and registration" },
     keywords: ["research", "submit", "proposal", "register", "account", "protocol", "mpesa", "fee", "payment"],
   },
