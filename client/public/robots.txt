@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ncrh.laikipia.go.ke/sitemap.xml
